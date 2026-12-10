@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비교기 - 양쪽 텍스트 비교</title>
+<style>
+  :root{--bg:#f6f7f9;--panel:#fff;--bd:#d9dde3;--tx:#1f2328;--mut:#6b7280;
+    --add:#d9f5df;--addw:#8fdca1;--del:#fde0e0;--delw:#f5a3a3;--chg:#fff3c4;--chgw:#f5d36b;--pad:#eef0f3;--acc:#2563eb}
+  @media (prefers-color-scheme:dark){:root{--bg:#14161a;--panel:#1c1f25;--bd:#333943;--tx:#e6e8eb;--mut:#9aa3af;
+    --add:#17361f;--addw:#2c6b3c;--del:#3c1d1f;--delw:#8a3a3f;--chg:#3a3217;--chgw:#7d6a22;--pad:#22262d;--acc:#60a5fa}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,"Malgun Gothic",sans-serif;display:flex;flex-direction:column;height:100vh}
+  header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--bd)}
+  h1{font-size:16px;margin:0 8px 0 0}
+  button,label.btn{background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
+  button:hover,label.btn:hover{border-color:var(--acc)}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+  label.opt{display:flex;gap:4px;align-items:center;color:var(--mut)}
+  #stat{margin-left:auto;color:var(--mut)}
+  #stat b{color:var(--tx)}
+  main{flex:1;min-height:0;display:flex;flex-direction:column}
+  #inputs,#result{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd)}
+  .pane{background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+  .pane h2{margin:0;padding:6px 12px;font-size:12px;color:var(--mut);background:var(--pad);display:flex;justify-content:space-between;align-items:center}
+  textarea{flex:1;resize:none;border:0;outline:0;padding:10px 12px;background:var(--panel);color:var(--tx);font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;tab-size:4}
+  #result{display:none}
+  body.diffing #inputs{display:none} body.diffing #result{display:grid}
+  .code{flex:1;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
+  .row{display:flex;min-width:max-content}
+  .ln{flex:none;width:48px;text-align:right;padding:0 8px;color:var(--mut);background:var(--pad);user-select:none}
+  .txt{white-space:pre;padding:0 8px;flex:1}
+  .add{background:var(--add)} .del{background:var(--del)} .chg{background:var(--chg)} .pad{background:var(--pad)}
+  .add mark{background:var(--addw)} .del mark{background:var(--delw)} .chg mark{background:var(--chgw)}
+  mark{color:inherit;border-radius:2px}
+  .row.focus{outline:2px solid var(--acc);outline-offset:-2px}
+  #hint{padding:6px 16px;color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>비교기</h1>
+  <button class="primary" id="go">비교하기</button>
+  <button id="edit">편집으로 돌아가기</button>
+  <button id="swap">좌↔우 바꾸기</button>
+  <button id="prev">▲ 이전 차이</button>
+  <button id="next">▼ 다음 차이</button>
+  <label class="opt"><input type="checkbox" id="ws"> 공백 무시</label>
+  <label class="opt"><input type="checkbox" id="ic"> 대소문자 무시</label>
+  <span id="stat"></span>
+</header>
+<main>
+  <div id="inputs">
+    <div class="pane"><h2>왼쪽 (원본)<label class="btn" style="padding:1px 8px">파일 열기<input type="file" data-t="a" hidden></label></h2><textarea id="a" spellcheck="false" placeholder="여기에 텍스트를 붙여넣거나 파일을 여세요 (드래그 앤 드롭 가능)"></textarea></div>
+    <div class="pane"><h2>오른쪽 (비교 대상)<label class="btn" style="padding:1px 8px">파일 열기<input type="file" data-t="b" hidden></label></h2><textarea id="b" spellcheck="false" placeholder="여기에 텍스트를 붙여넣거나 파일을 여세요 (드래그 앤 드롭 가능)"></textarea></div>
+  </div>
+  <div id="result">
+    <div class="pane"><h2>왼쪽</h2><div class="code" id="ca"></div></div>
+    <div class="pane"><h2>오른쪽</h2><div class="code" id="cb"></div></div>
+  </div>
+  <div id="hint">초록=추가, 빨강=삭제, 노랑=변경 (변경된 글자는 진하게 표시). 두 화면은 함께 스크롤됩니다.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function norm(s){
+  if($('ws').checked)s=s.replace(/\s+/g,' ').trim();
+  if($('ic').checked)s=s.toLowerCase();
+  return s;
+}
+// 일반 LCS 기반 diff -> [{t:'eq'|'del'|'add', i, j}]
+function diffSeq(A,B){
+  let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;
+  let ea=A.length,eb=B.length;while(ea>s&&eb>s&&A[ea-1]===B[eb-1]){ea--;eb--}
+  const a=A.slice(s,ea),b=B.slice(s,eb),n=a.length,m=b.length;
+  const W=m+1,dp=new Uint32Array((n+1)*W);
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+    dp[i*W+j]=a[i]===b[j]?dp[(i+1)*W+j+1]+1:Math.max(dp[(i+1)*W+j],dp[i*W+j+1]);
+  const out=[];for(let k=0;k<s;k++)out.push({t:'eq',i:k,j:k});
+  let i=0,j=0;
+  while(i<n&&j<m){
+    if(a[i]===b[j]){out.push({t:'eq',i:s+i,j:s+j});i++;j++}
+    else if(dp[(i+1)*W+j]>=dp[i*W+j+1]){out.push({t:'del',i:s+i});i++}
+    else{out.push({t:'add',j:s+j});j++}
+  }
+  while(i<n){out.push({t:'del',i:s+i});i++}
+  while(j<m){out.push({t:'add',j:s+j});j++}
+  for(let k=0;k<A.length-ea;k++)out.push({t:'eq',i:ea+k,j:eb+k});
+  return out;
+}
+// 줄 안의 글자 단위 강조
+function inline(x,y){
+  const A=[...x],B=[...y];
+  if(A.length*B.length>40000)return[esc(x),esc(y)];
+  const d=diffSeq(A,B);let l='',r='',ml=false,mr=false;
+  const flush=(s,on)=>on?'<mark>'+esc(s)+'</mark>':esc(s);
+  let bl='',br='',tl=null,tr=null;
+  const push=(side,ch,hot)=>{
+    if(side==='l'){if(tl!==null&&tl!==hot){l+=flush(bl,tl);bl=''}tl=hot;bl+=ch}
+    else{if(tr!==null&&tr!==hot){r+=flush(br,tr);br=''}tr=hot;br+=ch}
+  };
+  for(const o of d){
+    if(o.t==='eq'){push('l',A[o.i],false);push('r',B[o.j],false)}
+    else if(o.t==='del')push('l',A[o.i],true);
+    else push('r',B[o.j],true);
+  }
+  if(tl!==null)l+=flush(bl,tl);if(tr!==null)r+=flush(br,tr);
+  return[l,r];
+}
+const row=(cls,n,html)=>`<div class="row ${cls}"><span class="ln">${n??''}</span><span class="txt">${html}</span></div>`;
+
+function compare(){
+  const La=$('a').value.split('\n'),Lb=$('b').value.split('\n');
+  const d=diffSeq(La.map(norm),Lb.map(norm));
+  let ha='',hb='',add=0,del=0,chg=0,same=0,k=0;
+  while(k<d.length){
+    const o=d[k];
+    if(o.t==='eq'){ha+=row('',o.i+1,esc(La[o.i]));hb+=row('',o.j+1,esc(Lb[o.j]));same++;k++;continue}
+    const dels=[],adds=[];
+    while(k<d.length&&d[k].t!=='eq'){(d[k].t==='del'?dels:adds).push(d[k]);k++}
+    const p=Math.min(dels.length,adds.length);
+    for(let q=0;q<p;q++){
+      const [l,r]=inline(La[dels[q].i],Lb[adds[q].j]);
+      ha+=row('chg diff',dels[q].i+1,l);hb+=row('chg diff',adds[q].j+1,r);chg++;
+    }
+    for(let q=p;q<dels.length;q++){ha+=row('del diff',dels[q].i+1,esc(La[dels[q].i])||' ');hb+=row('pad','','');del++}
+    for(let q=p;q<adds.length;q++){ha+=row('pad','','');hb+=row('add diff',adds[q].j+1,esc(Lb[adds[q].j])||' ');add++}
+  }
+  $('ca').innerHTML=ha;$('cb').innerHTML=hb;
+  $('stat').innerHTML=(add+del+chg===0)?'<b>두 내용이 동일합니다</b>':
+    `변경 <b>${chg}</b> · 추가 <b>${add}</b> · 삭제 <b>${del}</b> · 동일 ${same}줄`;
+  document.body.classList.add('diffing');cur=-1;
+}
+// 스크롤 동기화
+let lock=false;
+function sync(from,to){from.addEventListener('scroll',()=>{if(lock)return;lock=true;to.scrollTop=from.scrollTop;to.scrollLeft=from.scrollLeft;requestAnimationFrame(()=>lock=false)})}
+sync($('ca'),$('cb'));sync($('cb'),$('ca'));
+// 차이 이동
+let cur=-1;
+function jump(dir){
+  const ra=[...$('ca').querySelectorAll('.diff,.pad')],rb=[...$('cb').children];
+  const idx=[];rb.forEach((e,i)=>{if(e.classList.contains('diff')||e.classList.contains('pad')){
+    if(!idx.length||i-idx[idx.length-1].end>1)idx.push({start:i,end:i});else idx[idx.length-1].end=i}});
+  if(!idx.length)return;
+  cur=(cur+dir+idx.length)%idx.length;
+  const all=[...$('ca').children];
+  [...all,...rb].forEach(e=>e.classList.remove('focus'));
+  const t=idx[cur];all[t.start].classList.add('focus');rb[t.start].classList.add('focus');
+  $('ca').scrollTop=all[t.start].offsetTop-$('ca').clientHeight/3;
+}
+$('go').onclick=compare;
+$('edit').onclick=()=>document.body.classList.remove('diffing');
+$('swap').onclick=()=>{[$('a').value,$('b').value]=[$('b').value,$('a').value];if(document.body.classList.contains('diffing'))compare()};
+$('next').onclick=()=>jump(1);$('prev').onclick=()=>jump(-1);
+$('ws').onchange=$('ic').onchange=()=>{if(document.body.classList.contains('diffing'))compare()};
+// 파일 열기 / 드래그 앤 드롭
+const load=(f,id)=>f&&f.text().then(t=>$(id).value=t);
+document.querySelectorAll('input[type=file]').forEach(i=>i.onchange=()=>load(i.files[0],i.dataset.t));
+['a','b'].forEach(id=>{const t=$(id);
+  t.addEventListener('dragover',e=>e.preventDefault());
+  t.addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0],id)})});
+</script>
+</body>
+</html>
