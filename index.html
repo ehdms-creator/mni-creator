@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>비교기 - 양쪽 텍스트 비교</title>
+<title>비교기 - 양쪽 문서 비교</title>
 <style>
   :root{--bg:#f6f7f9;--panel:#fff;--bd:#d9dde3;--tx:#1f2328;--mut:#6b7280;
     --add:#d9f5df;--addw:#8fdca1;--del:#fde0e0;--delw:#f5a3a3;--chg:#fff3c4;--chgw:#f5d36b;--pad:#eef0f3;--acc:#2563eb}
@@ -11,29 +11,54 @@
     --add:#17361f;--addw:#2c6b3c;--del:#3c1d1f;--delw:#8a3a3f;--chg:#3a3217;--chgw:#7d6a22;--pad:#22262d;--acc:#60a5fa}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,"Malgun Gothic",sans-serif;display:flex;flex-direction:column;height:100vh}
-  header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--bd)}
+  header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--bd)}
   h1{font-size:16px;margin:0 8px 0 0}
-  button,label.btn{background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
-  button:hover,label.btn:hover{border-color:var(--acc)}
+  button,select,label.btn{background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
+  button:hover,select:hover,label.btn:hover{border-color:var(--acc)}
   button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
   label.opt{display:flex;gap:4px;align-items:center;color:var(--mut)}
-  #stat{margin-left:auto;color:var(--mut)}
-  #stat b{color:var(--tx)}
+  #stat{margin-left:auto;color:var(--mut)} #stat b{color:var(--tx)}
+  .secOnly{display:none} body.sec .secOnly{display:inline-block}
   main{flex:1;min-height:0;display:flex;flex-direction:column}
-  #inputs,#result{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd)}
+  #inputs{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd)}
   .pane{background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
-  .pane h2{margin:0;padding:6px 12px;font-size:12px;color:var(--mut);background:var(--pad);display:flex;justify-content:space-between;align-items:center}
+  .pane h2,.gh{margin:0;height:30px;padding:0 12px;font-size:12px;color:var(--mut);background:var(--pad);display:flex;justify-content:space-between;align-items:center;flex:none}
   textarea{flex:1;resize:none;border:0;outline:0;padding:10px 12px;background:var(--panel);color:var(--tx);font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;tab-size:4}
-  #result{display:none}
-  body.diffing #inputs{display:none} body.diffing #result{display:grid}
-  .code{flex:1;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
-  .row{display:flex;min-width:max-content}
+  #result,#sres{display:none;flex:1;min-height:0}
+  body.diffing:not(.sec) #result{display:grid;grid-template-columns:1fr 64px 1fr;gap:1px;background:var(--bd)}
+  body.diffing.sec #sres{display:flex;flex-direction:column}
+  body.diffing #inputs{display:none}
+  .gut{background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  #glane{flex:1;min-height:0;position:relative;overflow:hidden}
+  svg{display:block;position:absolute;left:0;top:0}
+  svg path{cursor:pointer}
+  svg text{font:10px system-ui,sans-serif;fill:var(--tx);pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:3px;text-anchor:middle}
+  .b-add{fill:var(--addw);fill-opacity:.6} .b-del{fill:var(--delw);fill-opacity:.6} .b-chg{fill:var(--chgw);fill-opacity:.6} .b-same{fill:var(--bd);fill-opacity:.5}
+  path.f{stroke:var(--acc);stroke-width:2}
+  .code{flex:1;overflow:auto;font:13px/19.5px ui-monospace,Consolas,monospace;position:relative}
+  .row{display:flex;min-width:max-content;height:19.5px}
   .ln{flex:none;width:48px;text-align:right;padding:0 8px;color:var(--mut);background:var(--pad);user-select:none}
   .txt{white-space:pre;padding:0 8px;flex:1}
   .add{background:var(--add)} .del{background:var(--del)} .chg{background:var(--chg)} .pad{background:var(--pad)}
   .add mark{background:var(--addw)} .del mark{background:var(--delw)} .chg mark{background:var(--chgw)}
   mark{color:inherit;border-radius:2px}
   .row.focus{outline:2px solid var(--acc);outline-offset:-2px}
+  /* 섹션 모드 */
+  #shead{display:grid;grid-template-columns:1fr 90px 1fr;flex:none}
+  #sscroll{flex:1;overflow:auto;position:relative;background:var(--bg)}
+  #scols{display:grid;grid-template-columns:1fr 90px 1fr;min-height:100%}
+  .col{padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0;align-self:start}
+  #sgut{position:relative}
+  .card{border:1px solid var(--bd);border-radius:6px;background:var(--panel);overflow:hidden}
+  .card.chg{border-color:var(--chgw)} .card.lo{border-color:var(--delw);border-style:dashed} .card.ro{border-color:var(--addw);border-style:dashed}
+  .card.same{opacity:.8}
+  .card.focus{outline:2px solid var(--acc)}
+  .chead{display:flex;gap:8px;align-items:center;padding:5px 10px;cursor:pointer;background:var(--pad);font-size:12px}
+  .chead:before{content:"▾";color:var(--mut)} .card.collapsed .chead:before{content:"▸"}
+  .ctitle{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .cbadge{color:var(--mut);white-space:nowrap}
+  .cbody{overflow-x:auto;font:13px/19.5px ui-monospace,Consolas,monospace}
+  .card.collapsed .cbody{display:none}
   #hint{padding:6px 16px;color:var(--mut);font-size:12px}
 </style>
 </head>
@@ -43,8 +68,15 @@
   <button class="primary" id="go">비교하기</button>
   <button id="edit">편집으로 돌아가기</button>
   <button id="swap">좌↔우 바꾸기</button>
+  <select id="mode" title="비교 단위">
+    <option value="line">줄 단위</option>
+    <option value="sec">섹션 단위 (마크다운 제목)</option>
+    <option value="blk">블록 단위 (표·문단·코드)</option>
+  </select>
   <button id="prev">▲ 이전 차이</button>
   <button id="next">▼ 다음 차이</button>
+  <button id="expand" class="secOnly">모두 펼치기</button>
+  <button id="collapse" class="secOnly">모두 접기</button>
   <label class="opt"><input type="checkbox" id="ws"> 공백 무시</label>
   <label class="opt"><input type="checkbox" id="ic"> 대소문자 무시</label>
   <span id="stat"></span>
@@ -56,24 +88,31 @@
   </div>
   <div id="result">
     <div class="pane"><h2>왼쪽</h2><div class="code" id="ca"></div></div>
+    <div class="gut"><div class="gh"></div><div id="glane"><svg id="gsvg"></svg></div></div>
     <div class="pane"><h2>오른쪽</h2><div class="code" id="cb"></div></div>
   </div>
-  <div id="hint">초록=추가, 빨강=삭제, 노랑=변경 (변경된 글자는 진하게 표시). 두 화면은 함께 스크롤됩니다.</div>
+  <div id="sres">
+    <div id="shead"><div class="gh">왼쪽</div><div class="gh"></div><div class="gh">오른쪽</div></div>
+    <div id="sscroll"><div id="scols"><div class="col" id="sl"></div><div id="sgut"><svg id="ssvg"></svg></div><div class="col" id="sr"></div></div></div>
+  </div>
+  <div id="hint"></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const H=19.5, NS='http://www.w3.org/2000/svg';
 
 function norm(s){
   if($('ws').checked)s=s.replace(/\s+/g,' ').trim();
   if($('ic').checked)s=s.toLowerCase();
   return s;
 }
-// 일반 LCS 기반 diff -> [{t:'eq'|'del'|'add', i, j}]
+/* ---------- 공통 diff (LCS) ---------- */
 function diffSeq(A,B){
   let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;
   let ea=A.length,eb=B.length;while(ea>s&&eb>s&&A[ea-1]===B[eb-1]){ea--;eb--}
   const a=A.slice(s,ea),b=B.slice(s,eb),n=a.length,m=b.length;
+  if(n*m>4e7)throw new Error('비교할 내용이 너무 큽니다. 섹션/블록 단위로 비교해 보세요.');
   const W=m+1,dp=new Uint32Array((n+1)*W);
   for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
     dp[i*W+j]=a[i]===b[j]?dp[(i+1)*W+j+1]+1:Math.max(dp[(i+1)*W+j],dp[i*W+j+1]);
@@ -89,72 +128,260 @@ function diffSeq(A,B){
   for(let k=0;k<A.length-ea;k++)out.push({t:'eq',i:ea+k,j:eb+k});
   return out;
 }
-// 줄 안의 글자 단위 강조
+/* 줄 안의 단어 단위 강조 */
+const tok=s=>s.match(/[\p{L}\p{N}_]+|\s+|[^\p{L}\p{N}_\s]/gu)||[];
 function inline(x,y){
-  const A=[...x],B=[...y];
-  if(A.length*B.length>40000)return[esc(x),esc(y)];
-  const d=diffSeq(A,B);let l='',r='',ml=false,mr=false;
-  const flush=(s,on)=>on?'<mark>'+esc(s)+'</mark>':esc(s);
-  let bl='',br='',tl=null,tr=null;
-  const push=(side,ch,hot)=>{
-    if(side==='l'){if(tl!==null&&tl!==hot){l+=flush(bl,tl);bl=''}tl=hot;bl+=ch}
-    else{if(tr!==null&&tr!==hot){r+=flush(br,tr);br=''}tr=hot;br+=ch}
-  };
+  const A=tok(x),B=tok(y);
+  if(A.length*B.length>160000)return[esc(x),esc(y)];
+  const d=diffSeq(A,B);
+  const mk=()=>({h:'',b:'',on:null});
+  const L=mk(),R=mk();
+  const put=(o,s,hot)=>{
+    if(o.on!==null&&o.on!==hot){o.h+=o.on?'<mark>'+esc(o.b)+'</mark>':esc(o.b);o.b=''}
+    o.on=hot;o.b+=s};
   for(const o of d){
-    if(o.t==='eq'){push('l',A[o.i],false);push('r',B[o.j],false)}
-    else if(o.t==='del')push('l',A[o.i],true);
-    else push('r',B[o.j],true);
+    if(o.t==='eq'){put(L,A[o.i],false);put(R,B[o.j],false)}
+    else if(o.t==='del')put(L,A[o.i],true);
+    else put(R,B[o.j],true);
   }
-  if(tl!==null)l+=flush(bl,tl);if(tr!==null)r+=flush(br,tr);
-  return[l,r];
+  for(const o of [L,R])if(o.on!==null)o.h+=o.on?'<mark>'+esc(o.b)+'</mark>':esc(o.b);
+  return[L.h,R.h];
 }
 const row=(cls,n,html)=>`<div class="row ${cls}"><span class="ln">${n??''}</span><span class="txt">${html}</span></div>`;
 
-function compare(){
-  const La=$('a').value.split('\n'),Lb=$('b').value.split('\n');
+/* 좌우 줄을 정렬해 행 HTML과 차이 구간(regions)을 만든다 */
+function alignedRows(La,Lb,oa=0,ob=0){
   const d=diffSeq(La.map(norm),Lb.map(norm));
-  let ha='',hb='',add=0,del=0,chg=0,same=0,k=0;
+  let ha='',hb='',add=0,del=0,chg=0,same=0,k=0,rows=0;const regions=[];
   while(k<d.length){
     const o=d[k];
-    if(o.t==='eq'){ha+=row('',o.i+1,esc(La[o.i]));hb+=row('',o.j+1,esc(Lb[o.j]));same++;k++;continue}
+    if(o.t==='eq'){ha+=row('',o.i+1+oa,esc(La[o.i]));hb+=row('',o.j+1+ob,esc(Lb[o.j]));
+      if(La[o.i].trim())same++;rows++;k++;continue}
     const dels=[],adds=[];
     while(k<d.length&&d[k].t!=='eq'){(d[k].t==='del'?dels:adds).push(d[k]);k++}
-    const p=Math.min(dels.length,adds.length);
+    const p=Math.min(dels.length,adds.length),s=rows;
     for(let q=0;q<p;q++){
       const [l,r]=inline(La[dels[q].i],Lb[adds[q].j]);
-      ha+=row('chg diff',dels[q].i+1,l);hb+=row('chg diff',adds[q].j+1,r);chg++;
+      ha+=row('chg diff',dels[q].i+1+oa,l);hb+=row('chg diff',adds[q].j+1+ob,r);rows++;
     }
-    for(let q=p;q<dels.length;q++){ha+=row('del diff',dels[q].i+1,esc(La[dels[q].i])||' ');hb+=row('pad','','');del++}
-    for(let q=p;q<adds.length;q++){ha+=row('pad','','');hb+=row('add diff',adds[q].j+1,esc(Lb[adds[q].j])||' ');add++}
+    for(let q=p;q<dels.length;q++){ha+=row('del diff',dels[q].i+1+oa,esc(La[dels[q].i])||' ');hb+=row('pad','','');rows++}
+    for(let q=p;q<adds.length;q++){ha+=row('pad','','');hb+=row('add diff',adds[q].j+1+ob,esc(Lb[adds[q].j])||' ');rows++}
+    chg+=p;del+=dels.length-p;add+=adds.length-p;
+    regions.push({s,nl:dels.length,nr:adds.length,chg:p,add:adds.length-p,del:dels.length-p,
+      kind:!dels.length?'add':!adds.length?'del':'chg'});
   }
-  $('ca').innerHTML=ha;$('cb').innerHTML=hb;
-  $('stat').innerHTML=(add+del+chg===0)?'<b>두 내용이 동일합니다</b>':
-    `변경 <b>${chg}</b> · 추가 <b>${add}</b> · 삭제 <b>${del}</b> · 동일 ${same}줄`;
-  document.body.classList.add('diffing');cur=-1;
+  return{ha,hb,add,del,chg,same,rows,regions};
 }
-// 스크롤 동기화
+const setStat=h=>$('stat').innerHTML=h;
+const isSec=()=>$('mode').value!=='line';
+const diffing=()=>document.body.classList.contains('diffing');
+
+/* ---------- 줄 단위 모드 ---------- */
+let lineRegions=[],focusReg=-1;
+function lineCompare(){
+  const r=alignedRows($('a').value.split('\n'),$('b').value.split('\n'));
+  $('ca').innerHTML=r.ha;$('cb').innerHTML=r.hb;lineRegions=r.regions;focusReg=-1;
+  setStat(r.regions.length?`차이 구간 <b>${r.regions.length}</b> · 변경 <b>${r.chg}</b> · 추가 <b>${r.add}</b> · 삭제 <b>${r.del}</b> · 동일 ${r.same}줄`
+    :'<b>두 내용이 동일합니다</b>');
+  $('hint').textContent='초록=추가, 빨강=삭제, 노랑=변경(바뀐 단어는 진하게). 가운데 띠는 좌우 대응 구간이며 클릭하면 해당 위치로 이동합니다.';
+  document.body.classList.remove('sec');document.body.classList.add('diffing');
+  drawLine();
+}
+function drawLine(){
+  const lane=$('glane'),svg=$('gsvg'),w=lane.clientWidth,h=lane.clientHeight,st=$('ca').scrollTop;
+  svg.setAttribute('width',w);svg.setAttribute('height',h);
+  let out='';
+  lineRegions.forEach((g,idx)=>{
+    const ly0=g.s*H-st,ly1=Math.max(ly0+2,(g.s+g.nl)*H-st),ry0=ly0,ry1=Math.max(ry0+2,(g.s+g.nr)*H-st);
+    if(Math.max(ly1,ry1)<0||ly0>h)return;
+    const m=w/2;
+    out+=`<path class="b-${g.kind}${idx===focusReg?' f':''}" data-i="${idx}" d="M0,${ly0} C${m},${ly0} ${m},${ry0} ${w},${ry0} L${w},${ry1} C${m},${ry1} ${m},${ly1} 0,${ly1} Z"/>`;
+    const lab=[g.chg&&'~'+g.chg,g.add&&'+'+g.add,g.del&&'−'+g.del].filter(Boolean).join(' ');
+    const y=(Math.min(ly0,ry0)+Math.max(ly1,ry1))/2+3;
+    if(y>8&&y<h-2)out+=`<text x="${m}" y="${y}">${lab}</text>`;
+  });
+  svg.innerHTML=out;
+}
+function jumpLine(dir){
+  if(!lineRegions.length)return;
+  focusReg=(focusReg+dir+lineRegions.length)%lineRegions.length;
+  const g=lineRegions[focusReg];
+  [...$('ca').children,...$('cb').children].forEach(e=>e.classList.remove('focus'));
+  for(let q=0;q<Math.max(g.nl,g.nr,1);q++){
+    $('ca').children[g.s+q]?.classList.add('focus');$('cb').children[g.s+q]?.classList.add('focus')}
+  $('ca').scrollTop=g.s*H-$('ca').clientHeight/3;drawLine();
+}
+$('gsvg').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i!==undefined){focusReg=+i-1;jumpLine(1)}});
 let lock=false;
-function sync(from,to){from.addEventListener('scroll',()=>{if(lock)return;lock=true;to.scrollTop=from.scrollTop;to.scrollLeft=from.scrollLeft;requestAnimationFrame(()=>lock=false)})}
+function sync(from,to){from.addEventListener('scroll',()=>{
+  if(!lock){lock=true;to.scrollTop=from.scrollTop;to.scrollLeft=from.scrollLeft;requestAnimationFrame(()=>lock=false)}
+  if(from.id==='ca')drawLine()})}
 sync($('ca'),$('cb'));sync($('cb'),$('ca'));
-// 차이 이동
-let cur=-1;
-function jump(dir){
-  const ra=[...$('ca').querySelectorAll('.diff,.pad')],rb=[...$('cb').children];
-  const idx=[];rb.forEach((e,i)=>{if(e.classList.contains('diff')||e.classList.contains('pad')){
-    if(!idx.length||i-idx[idx.length-1].end>1)idx.push({start:i,end:i});else idx[idx.length-1].end=i}});
-  if(!idx.length)return;
-  cur=(cur+dir+idx.length)%idx.length;
-  const all=[...$('ca').children];
-  [...all,...rb].forEach(e=>e.classList.remove('focus'));
-  const t=idx[cur];all[t.start].classList.add('focus');rb[t.start].classList.add('focus');
-  $('ca').scrollTop=all[t.start].offsetTop-$('ca').clientHeight/3;
+
+/* ---------- 마크다운 파싱 (섹션 / 블록) ---------- */
+const normTitle=s=>s.replace(/[`*_]/g,'').replace(/^\s*(?:[A-Za-z]-)?\d+(?:[.-]\d+)*\.?\s+/,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const wordSet=s=>new Set(s.toLowerCase().match(/[\p{L}\p{N}_]+/gu)||[]);
+function trimBlank(lines,off){
+  let s=0,e=lines.length;
+  while(s<e&&!lines[s].trim())s++;while(e>s&&!lines[e-1].trim())e--;
+  return{lines:lines.slice(s,e),off:off+s};
+}
+function parseMd(text,gran){
+  const all=text.split('\n'),secs=[],stack=[];
+  let cur={title:'(문서 앞부분)',path:[],lines:[],off:0,head:false};secs.push(cur);
+  let fence=false;
+  all.forEach((l,idx)=>{
+    const isFence=/^\s*```/.test(l);
+    const m=!fence&&!isFence&&/^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(l);
+    if(isFence)fence=!fence;
+    if(m){const lv=m[1].length;while(stack.length&&stack[stack.length-1].lv>=lv)stack.pop();
+      stack.push({lv,t:m[2]});cur={title:m[2],path:stack.filter(s=>s.lv>1).map(s=>s.t),lines:[l],off:idx,head:true};secs.push(cur)}
+    else cur.lines.push(l);
+  });
+  const units=[],cnt={};
+  const add=(u)=>{u.k2=normTitle(u.title)+'|'+u.type+'|'+(u.key.split('|')[1]||'');u.key+='';const n=cnt[u.key]=(cnt[u.key]??-1)+1;if(n)u.key+='#'+n;
+    u.tok=wordSet(u.lines.join(' '));u.ttok=wordSet(u.title);units.push(u)};
+  for(const s of secs){
+    const secKey=s.path.map(normTitle).join('/');
+    const label=s.path.join(' › ')||s.title;
+    if(gran==='sec'){
+      const t=trimBlank(s.lines,s.off);if(!t.lines.length)continue;
+      add({label,title:s.title,type:'섹션',lines:t.lines,off:t.off,key:secKey});
+    }else{
+      const L=s.lines,tn={};let i=s.head?1:0;
+      const push=(type,a,b)=>{if(L.slice(a,b).every(x=>/^\s*([-*_])\1{2,}\s*$/.test(x)))return;tn[type]=(tn[type]||0)+1;
+        add({label:`${label} › ${type} ${tn[type]}`,title:s.title+' '+type,type,lines:L.slice(a,b),off:s.off+a,key:secKey+'|'+type+tn[type]})};
+      while(i<L.length){
+        if(!L[i].trim()){i++;continue}
+        let j=i;
+        if(/^\s*```/.test(L[i])){j=i+1;while(j<L.length&&!/^\s*```/.test(L[j]))j++;j=Math.min(j+1,L.length);push('코드',i,j)}
+        else if(/^\s*\|/.test(L[i])){while(j<L.length&&/^\s*\|/.test(L[j]))j++;push('표',i,j)}
+        else{while(j<L.length&&L[j].trim()&&!/^\s*(\||```)/.test(L[j]))j++;push('문단',i,j)}
+        i=j;
+      }
+    }
+  }
+  return units;
+}
+function jaccard(a,b){if(!a.size&&!b.size)return 1;let n=0;for(const x of a)if(b.has(x))n++;return n/(a.size+b.size-n||1)}
+function matchUnits(UL,UR){
+  const mL=UL.map(()=>-1),mR=UR.map(()=>-1),exact={};
+  const byKey=new Map();UR.forEach((u,j)=>byKey.set(u.key,j));
+  UL.forEach((u,i)=>{const j=byKey.get(u.key);if(j!==undefined&&mR[j]<0){mL[i]=j;mR[j]=i;exact[i]=true}});
+  const by2=new Map();UR.forEach((u,j)=>{if(mR[j]<0&&!by2.has(u.k2))by2.set(u.k2,j)});
+  UL.forEach((u,i)=>{if(mL[i]>=0)return;const j=by2.get(u.k2);if(j!==undefined&&mR[j]<0){mL[i]=j;mR[j]=i;exact[i]=true}});
+  const cand=[];
+  UL.forEach((a,i)=>{if(mL[i]>=0)return;UR.forEach((b,j)=>{if(mR[j]>=0||a.type!==b.type)return;
+    const sc=.75*jaccard(a.tok,b.tok)+.25*jaccard(a.ttok,b.ttok);if(sc>=.3)cand.push([sc,i,j])})});
+  cand.sort((x,y)=>y[0]-x[0]);
+  for(const[,i,j]of cand)if(mL[i]<0&&mR[j]<0){mL[i]=j;mR[j]=i}
+  const pairs=[];
+  UL.forEach((u,i)=>pairs.push({l:i,r:mL[i]>=0?mL[i]:null,exact:!!exact[i]}));
+  UR.forEach((u,j)=>{if(mR[j]<0)pairs.push({l:null,r:j})});
+  // 순서가 바뀐 항목 찾기 (최장 증가 부분수열 밖)
+  const mp=pairs.filter(p=>p.l!==null&&p.r!==null),n=mp.length,len=new Array(n).fill(1),prv=new Array(n).fill(-1);
+  for(let i=0;i<n;i++)for(let j=0;j<i;j++)if(mp[j].r<mp[i].r&&len[j]+1>len[i]){len[i]=len[j]+1;prv[i]=j}
+  let best=0;for(let i=0;i<n;i++)if(len[i]>len[best])best=i;
+  const keep=new Set();for(let i=n?best:-1;i>=0;i=prv[i])keep.add(mp[i]);
+  mp.forEach(p=>{if(!keep.has(p))p.moved=true});
+  return pairs;
+}
+
+/* ---------- 섹션/블록 모드 ---------- */
+let pairs=[];let focusPair=-1;
+function secCompare(){
+  const gran=$('mode').value;
+  const UL=parseMd($('a').value,gran),UR=parseMd($('b').value,gran);
+  pairs=matchUnits(UL,UR);
+  const lonely=(lines,off,cls)=>lines.map((t,i)=>row(cls+' diff',i+1+off,esc(t)||' ')).join('');
+  const nb=l=>l.filter(x=>x.trim()).length;
+  let same=0,chg=0,lo=0,ro=0,sim=0;
+  pairs.forEach(p=>{
+    const a=p.l!==null?UL[p.l]:null,b=p.r!==null?UR[p.r]:null;
+    if(a&&b){
+      const r=alignedRows(a.lines,b.lines,a.off,b.off);
+      p.ha=r.ha;p.hb=r.hb;p.res=r;
+      p.pct=Math.round(100*r.same/Math.max(nb(a.lines),nb(b.lines),1));
+      p.st=(r.chg+r.add+r.del)?'chg':'same';
+      p.st==='same'?same++:chg++;if(!p.exact)sim++;
+      p.badge=p.st==='same'?'동일':`변경 ~${r.chg} +${r.add} −${r.del} · 유사도 ${p.pct}%`;
+      p.collapsed=p.st==='same';
+    }else if(a){p.st='lo';lo++;p.ha=lonely(a.lines,a.off,'del');p.badge='왼쪽에만 있음';p.collapsed=a.lines.length>20}
+    else{p.st='ro';ro++;p.hb=lonely(b.lines,b.off,'add');p.badge='오른쪽에만 있음';p.collapsed=b.lines.length>20}
+    if(a&&b&&!p.exact)p.badge+=' · 유사 매칭';
+    if(p.moved)p.badge+=' · ↕ 순서 다름';
+  });
+  const card=(i,u,html,side)=>{const p=pairs[i];
+    return`<div class="card ${p.st}${p.collapsed?' collapsed':''}" data-p="${i}" data-s="${side}"><div class="chead"><span class="ctitle" title="${esc(u.label)}">${esc(u.label)}</span><span class="cbadge">${u.lines.length}줄 · ${esc(p.badge)}</span></div><div class="cbody">${html}</div></div>`};
+  let hl='',hr='';
+  pairs.forEach((p,i)=>{if(p.l!==null)hl+=card(i,UL[p.l],p.ha,'l')});
+  const byR=pairs.map((p,i)=>[p,i]).filter(([p])=>p.r!==null).sort((x,y)=>x[0].r-y[0].r);
+  byR.forEach(([p,i])=>hr+=card(i,UR[p.r],p.hb,'r'));
+  $('sl').innerHTML=hl;$('sr').innerHTML=hr;
+  const none=!chg&&!lo&&!ro;
+  setStat(none?'<b>두 문서가 동일합니다</b>':`동일 <b>${same}</b> · 변경 <b>${chg}</b> · 왼쪽만 <b>${lo}</b> · 오른쪽만 <b>${ro}</b>`+(sim?` · 유사 매칭 ${sim}`:''));
+  $('hint').textContent=`${gran==='sec'?'제목(섹션)':'표·문단·코드 블록'} 단위로 짝을 맞춥니다. 같은 제목이 없으면 내용이 비슷한 것끼리 연결하고, 가운데 띠의 %는 유사도입니다. 제목 막대를 누르면 접고 펼칩니다.`;
+  document.body.classList.add('diffing','sec');focusPair=-1;
+  requestAnimationFrame(drawSec);
+}
+function cardEl(col,i){return $(col).querySelector(`[data-p="${i}"]`)}
+function drawSec(){
+  if(!document.body.classList.contains('sec'))return;
+  const gut=$('sgut'),svg=$('ssvg'),gr=gut.getBoundingClientRect(),w=gr.width,h=gr.height;
+  svg.setAttribute('width',w);svg.setAttribute('height',h);
+  let out='';
+  pairs.forEach((p,i)=>{
+    if(p.l===null||p.r===null)return;
+    const a=cardEl('sl',i).getBoundingClientRect(),b=cardEl('sr',i).getBoundingClientRect();
+    const ly0=a.top-gr.top,ly1=a.bottom-gr.top,ry0=b.top-gr.top,ry1=b.bottom-gr.top,m=w/2;
+    out+=`<path class="b-${p.st}${i===focusPair?' f':''}" data-i="${i}" d="M0,${ly0} C${m},${ly0} ${m},${ry0} ${w},${ry0} L${w},${ry1} C${m},${ry1} ${m},${ly1} 0,${ly1} Z"/>`;
+    out+=`<text x="${m}" y="${(ly0+ry0)/2+13}">${p.st==='same'?'동일':p.pct+'%'}${p.moved?' ↕':''}</text>`;
+  });
+  svg.innerHTML=out;
+}
+function jumpSec(dir){
+  const items=pairs.map((p,i)=>({p,i})).filter(x=>x.p.st!=='same').map(x=>{
+    const el=cardEl('sl',x.i)||cardEl('sr',x.i);x.top=el.offsetTop;return x}).sort((a,b)=>a.top-b.top);
+  if(!items.length)return;
+  let k=items.findIndex(x=>x.i===focusPair);
+  k=k<0?(dir>0?0:items.length-1):(k+dir+items.length)%items.length;
+  focusPair=items[k].i;
+  document.querySelectorAll('.card.focus').forEach(e=>e.classList.remove('focus'));
+  const sc=$('sscroll');
+  [cardEl('sl',focusPair),cardEl('sr',focusPair)].forEach(e=>e&&e.classList.add('focus'));
+  const el=cardEl('sl',focusPair)||cardEl('sr',focusPair);
+  sc.scrollTop+=el.getBoundingClientRect().top-sc.getBoundingClientRect().top-60;
+  drawSec();
+}
+function toggleCard(i,force){
+  const p=pairs[i];p.collapsed=force??!p.collapsed;
+  ['sl','sr'].forEach(c=>cardEl(c,i)?.classList.toggle('collapsed',p.collapsed));
+}
+$('scols').addEventListener('click',e=>{
+  const h=e.target.closest('.chead');if(!h)return;
+  toggleCard(+h.parentNode.dataset.p);requestAnimationFrame(drawSec);
+});
+$('ssvg').addEventListener('click',e=>{
+  const i=e.target.dataset?.i;if(i===undefined)return;
+  focusPair=+i;document.querySelectorAll('.card.focus').forEach(x=>x.classList.remove('focus'));
+  const l=cardEl('sl',i),r=cardEl('sr',i);l.classList.add('focus');r.classList.add('focus');
+  const sc=$('sscroll');sc.scrollTop+=Math.min(l.getBoundingClientRect().top,r.getBoundingClientRect().top)-sc.getBoundingClientRect().top-60;drawSec();
+});
+$('expand').onclick=()=>{pairs.forEach((p,i)=>toggleCard(i,false));requestAnimationFrame(drawSec)};
+$('collapse').onclick=()=>{pairs.forEach((p,i)=>toggleCard(i,true));requestAnimationFrame(drawSec)};
+$('sscroll').addEventListener('scroll',()=>{});
+addEventListener('resize',()=>{if(!diffing())return;isSec()?drawSec():drawLine()});
+
+/* ---------- 공통 동작 ---------- */
+function compare(){
+  try{isSec()?secCompare():lineCompare()}catch(e){alert(e.message)}
 }
 $('go').onclick=compare;
-$('edit').onclick=()=>document.body.classList.remove('diffing');
-$('swap').onclick=()=>{[$('a').value,$('b').value]=[$('b').value,$('a').value];if(document.body.classList.contains('diffing'))compare()};
-$('next').onclick=()=>jump(1);$('prev').onclick=()=>jump(-1);
-$('ws').onchange=$('ic').onchange=()=>{if(document.body.classList.contains('diffing'))compare()};
-// 파일 열기 / 드래그 앤 드롭
+$('edit').onclick=()=>document.body.classList.remove('diffing','sec');
+$('swap').onclick=()=>{[$('a').value,$('b').value]=[$('b').value,$('a').value];if(diffing())compare()};
+$('next').onclick=()=>isSec()?jumpSec(1):jumpLine(1);
+$('prev').onclick=()=>isSec()?jumpSec(-1):jumpLine(-1);
+$('ws').onchange=$('ic').onchange=$('mode').onchange=()=>{if(diffing())compare()};
 const load=(f,id)=>f&&f.text().then(t=>$(id).value=t);
 document.querySelectorAll('input[type=file]').forEach(i=>i.onchange=()=>load(i.files[0],i.dataset.t));
 ['a','b'].forEach(id=>{const t=$(id);
