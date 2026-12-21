@@ -1,0 +1,72 @@
+{
+  "sections": [
+    {
+      "heading": "기능 요약",
+      "mode": "kv",
+      "cells": 6
+    },
+    {
+      "heading": "입력 항목",
+      "mode": "table",
+      "rows": 4,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "출력 목록",
+      "mode": "table",
+      "rows": 8,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "데이터셋",
+      "mode": "table",
+      "rows": 4,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "흐름도",
+      "mode": "figure",
+      "figures": 1
+    },
+    {
+      "heading": "시퀀스",
+      "mode": "figure",
+      "figures": 3
+    },
+    {
+      "heading": "사용 데이터",
+      "mode": "table",
+      "rows": 48,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "오류 처리",
+      "mode": "table",
+      "rows": 7,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "확인 필요 사항",
+      "mode": "checklist",
+      "rows": 14,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "검토 의견",
+      "mode": "manual"
+    }
+  ],
+  "warnings": [],
+  "placeholders": 3,
+  "md_not_in_template": [
+    "1.4 버튼",
+    "1.6 처리 목록",
+    "3 클래스 다이어그램 (Class Diagram)",
+    "4.1 ER 다이어그램",
+    "6.1 화면",
+    "8.1 데이터 처리 로직",
+    "8.2 비즈니스 로직 특이사항",
+    "9.1 화면"
+  ],
+  "output": "samples/out/WILPLNQIS104_01M_양식B.docx"
+}

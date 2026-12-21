@@ -1,54 +1,73 @@
 ---
 name: spec2docx
-description: iteration-asis-spec 등이 만든 현행 기능 상세 분석서(.md, 화면 1개 = md 1개)를 프로젝트 양식 프로파일(YAML)에 맞춰 「현행시스템분석서」 docx로 변환한다. Mermaid 다이어그램은 이미지로 렌더링하고, md에 없는 항목은 @@ 로 표시해 리포트에 집계한다. '현행시스템분석서 만들어줘', 'md를 docx 산출물로', '분석서 양식 변환' 요청에 사용.
+description: iteration-asis-spec 등이 만든 현행 기능 상세 분석서(.md, 화면 1개 = md 1개)를 프로젝트별 양식 docx에 맞춰 산출물(현행시스템분석서 등)로 변환한다. 양식에서 구조를 추출하고, md 항목과의 매핑(mapping.yaml)만 프로젝트마다 확정하면 나머지 코드는 재사용된다. '현행시스템분석서 만들어줘', 'md를 양식에 맞춰 docx로', '새 프로젝트 양식 매핑' 요청에 사용.
 ---
 
-# spec2docx — 분석서 md → 산출물 docx
+# spec2docx — 분석서 md → 프로젝트 양식 docx
 
-## 구조 (양식과 변환 로직 분리)
+## 핵심 아이디어
+
+프로젝트마다 양식이 달라도 **코드는 그대로**, 바뀌는 것은 `mapping.yaml` 하나뿐이다.
 
 ```
-spec-*.md ──parse_spec.py──▶ 구조화 모델(JSON, 양식 독립)
-                                   │
-profiles/<프로젝트>.yaml ─────────▶ build_docx.py ──▶ *.docx + 변환리포트.json
- (표지·목차 매핑·마스킹·분류규칙)        └ mermaid → PNG (mmdc)
+①양식 추출 ──▶ ②매핑 초안 ──(AI/사람 확정)──▶ ③양식 채우기
+extract_template   suggest_mapping            fill_docx
+(재사용 코드)       (재사용 + synonyms.yaml)    (재사용 코드)
+                   └ 프로젝트마다 확정하는 유일한 산출물: mapping.yaml
 ```
 
-**프로젝트마다 양식이 달라지면 `profiles/*.yaml` 만 복제·수정한다.** 파서와 빌더는 그대로 쓴다.
-
-## 실행
+## 절차 (새 프로젝트/새 양식)
 
 ```bash
 pip install python-docx pyyaml pillow
-npm i -g @mermaid-js/mermaid-cli          # Mermaid 이미지용 (없으면 원문 코드블록으로 대체)
-export MMDC=$(which mmdc)
-# 서버/컨테이너에서는: export PUPPETEER_EXECUTABLE_PATH=<chromium 경로>
+npm i -g @mermaid-js/mermaid-cli && export MMDC=$(which mmdc)
+# 서버/컨테이너: export PUPPETEER_EXECUTABLE_PATH=<chromium 경로>
 
-python3 build_docx.py --spec samples/spec-WILPLNQIS104_01M.md \
-                      --profile profiles/sample-profile.yaml --out samples/out
+# ① 양식 구조 추출 — 제목 계층, 표(grid/kv), 헤더, 라벨, {{토큰}}, 안내문구
+python3 extract_template.py 양식.docx 양식.structure.json
+
+# ② 매핑 초안 — 양식 표 헤더 ↔ md 표 헤더 유사도(동의어 사전 포함)로 자동 연결
+python3 suggest_mapping.py 양식.structure.json spec-XXX.md mapping.yaml
+#   → 터미널에 '신뢰도 낮은 항목 / 매핑 못한 양식 항목 / 양식에 자리 없는 md' 가 출력된다
+
+# (사람/AI 확정) mapping.yaml 검토·수정: @@ 항목, confidence < 0.7, path_rewrite, fields
+
+# ③ 채우기 — 원본 양식 서식 그대로, 값만 주입
+python3 fill_docx.py --template 양식.docx --mapping mapping.yaml --spec spec-XXX.md --out out/
+#   → out/<이름>.docx + <이름>.report.json (채운 행 수, 미매핑 컬럼, 경고, 양식에 못 담은 md 섹션)
 ```
 
-산출: `<화면ID>_<문서제목>.docx`, `<화면ID>_변환리포트.json`
+같은 프로젝트의 다른 화면은 ①②를 다시 하지 않고 ③만 실행한다 (mapping.yaml 재사용).
 
-## 프로파일(YAML)로 바꿀 수 있는 것
+## mapping.yaml 요약
 
-| 키 | 용도 |
+| 키 | 의미 |
 |---|---|
-| `document` | 표지(프로젝트명·기관·버전·작성자·검토자·작성일) |
-| `path_rewrite` | 로컬 절대경로·추출자 문구 등 **정규식 마스킹** |
-| `checklist` | 10장 체크박스 → 표 변환, 구분(결함 의심/참고/업무규칙 확인) 키워드 분류 |
-| `chapters` | 출력 목차와 md 섹션 매핑. `source`(md 섹션), `generated`(자동문), `manual`(사람 입력, @@) |
-
-md 부록(B-*, 스킬 내부 검증용)은 `chapters`에 매핑하지 않아 산출물에서 제외된다.
+| `fields` | 라벨 셀 오른쪽 채움 (표지: 프로젝트명, 버전…). 값 `{meta.추출일}` `{screen.name}` `@@` `=상수` |
+| `tokens` | 양식의 `{{토큰}}` 치환 |
+| `path_rewrite` | 로컬 절대경로·추출자 문구 등 정규식 마스킹 |
+| `checklist` | md 10장 체크박스 → 구분 분류 키워드 |
+| `sections[].heading` | 양식 제목(번호 제외) |
+| `sections[].mode` | `kv` / `table` / `checklist` / `figure` / `text` / `manual` |
+| `sections[].source` | md 섹션 번호 (리스트면 표를 이어 붙임), `meta` = md 1.1 표 |
+| `sections[].columns` | 양식 헤더 → md 헤더. 특수값: `$no`(번호) `$section`(출처 섹션명) `=상수` `@@`(미매핑) |
 
 ## 규칙
 
-- md에 없는 내용은 **지어내지 않는다.** 양식에는 있는데 원천이 없으면 `@@ 작성 필요: …` 로 남긴다.
-- 구분(AI 분류)은 키워드 기반 **초안**이다. 담당자가 검토해 확정한다.
-- 목차는 필드로 삽입된다. Word에서 열 때 필드 갱신 안내가 나오면 '예'를 누르거나 목차 우클릭 → 필드 업데이트.
+- md에 없는 값은 **지어내지 않는다**. 양식에는 있는데 원천이 없으면 `@@ 작성 필요` (노란 형광)로 남긴다.
+- 리포트의 **`md_not_in_template`** 은 '양식에 자리가 없어 산출물에서 빠진 md 섹션'이다. 누락이 아닌지 반드시 확인한다.
+- 구분(AI 분류)은 키워드 기반 초안이다. 담당자가 검토해 확정한다.
+- 동의어 사전 `synonyms.yaml` 은 프로젝트를 거치며 계속 추가한다 (매핑 정확도가 올라간다).
+- 한계: 병합 셀이 많은 표, 텍스트 상자로 만든 양식, 다단 헤더(2행 이상은 감지하나 미검증), xlsx/hwp 양식은 미지원.
 
-## 실제 양식 docx를 받았을 때
+## 파일
 
-1. 목차·표 컬럼·표지 항목을 보고 `chapters` 와 `document` 를 새 프로파일로 작성한다.
-2. 서식(머리글, 표 스타일, 도장란)까지 원본 그대로 유지해야 하면 `build_docx.py` 의 생성 방식을
-   **원본 양식에 `{{placeholder}}` 를 심고 docxtpl 로 채우는 방식**으로 교체한다 (파서·프로파일은 재사용).
+| 파일 | 역할 |
+|---|---|
+| `parse_spec.py` | md → 구조화 JSON (섹션/표/mermaid/체크리스트) |
+| `extract_template.py` | ① 양식 추출기 |
+| `suggest_mapping.py` + `synonyms.yaml` | ② 매핑 초안 생성기 |
+| `fill_docx.py` | ③ 채움 엔진 |
+| `common.py` | 공용 유틸 (정규화, mermaid 렌더) |
+| `build_docx.py` + `profiles/` | (보조) 양식 파일이 아직 없을 때 임의 양식으로 처음부터 생성 |
+| `samples/` | 검증용 양식 2종(A/B), 추출·매핑·결과 예시 |

@@ -1,0 +1,297 @@
+{
+  "file": "samples/template-A.docx",
+  "headings": [
+    {
+      "id": "h1",
+      "level": 1,
+      "text": "1. 개요",
+      "title": "개요"
+    },
+    {
+      "id": "h2",
+      "level": 2,
+      "text": "1.1 기능 개요",
+      "title": "기능 개요"
+    },
+    {
+      "id": "h3",
+      "level": 2,
+      "text": "1.2 업무 개요",
+      "title": "업무 개요"
+    },
+    {
+      "id": "h4",
+      "level": 1,
+      "text": "2. 화면 분석",
+      "title": "화면 분석"
+    },
+    {
+      "id": "h5",
+      "level": 2,
+      "text": "2.1 화면 항목",
+      "title": "화면 항목"
+    },
+    {
+      "id": "h6",
+      "level": 2,
+      "text": "2.2 목록 컬럼",
+      "title": "목록 컬럼"
+    },
+    {
+      "id": "h7",
+      "level": 2,
+      "text": "2.3 버튼 및 이벤트",
+      "title": "버튼 및 이벤트"
+    },
+    {
+      "id": "h8",
+      "level": 1,
+      "text": "3. 처리 흐름",
+      "title": "처리 흐름"
+    },
+    {
+      "id": "h9",
+      "level": 1,
+      "text": "4. 데이터 분석",
+      "title": "데이터 분석"
+    },
+    {
+      "id": "h10",
+      "level": 2,
+      "text": "4.1 서비스 호출",
+      "title": "서비스 호출"
+    },
+    {
+      "id": "h11",
+      "level": 2,
+      "text": "4.2 사용 테이블",
+      "title": "사용 테이블"
+    },
+    {
+      "id": "h12",
+      "level": 2,
+      "text": "4.3 ERD",
+      "title": "ERD"
+    },
+    {
+      "id": "h13",
+      "level": 1,
+      "text": "5. 인터페이스 현황",
+      "title": "인터페이스 현황"
+    },
+    {
+      "id": "h14",
+      "level": 1,
+      "text": "6. 예외 처리",
+      "title": "예외 처리"
+    },
+    {
+      "id": "h15",
+      "level": 1,
+      "text": "7. 업무 규칙",
+      "title": "업무 규칙"
+    },
+    {
+      "id": "h16",
+      "level": 1,
+      "text": "8. 현행 문제점",
+      "title": "현행 문제점"
+    },
+    {
+      "id": "h17",
+      "level": 1,
+      "text": "9. 시사점",
+      "title": "시사점"
+    }
+  ],
+  "tables": [
+    {
+      "id": "t1",
+      "index": 0,
+      "after": null,
+      "kind": "kv",
+      "header_rows": 0,
+      "headers": [],
+      "labels": [
+        "프로젝트명",
+        "문서버전",
+        "작성일",
+        "작성자"
+      ],
+      "data_rows": 0
+    },
+    {
+      "id": "t2",
+      "index": 1,
+      "after": "h2",
+      "kind": "kv",
+      "header_rows": 0,
+      "headers": [],
+      "labels": [
+        "기능ID",
+        "기능명",
+        "기능유형",
+        "소스파일",
+        "관련화면",
+        "추출일",
+        "업무설명"
+      ],
+      "data_rows": 0
+    },
+    {
+      "id": "t3",
+      "index": 2,
+      "after": "h5",
+      "kind": "grid",
+      "header_rows": 1,
+      "headers": [
+        "구분",
+        "컴포넌트ID",
+        "항목명",
+        "입력유형",
+        "비고"
+      ],
+      "labels": [],
+      "data_rows": 1
+    },
+    {
+      "id": "t4",
+      "index": 3,
+      "after": "h6",
+      "kind": "grid",
+      "header_rows": 1,
+      "headers": [
+        "순번",
+        "헤더명",
+        "컬럼ID",
+        "폭",
+        "비고"
+      ],
+      "labels": [],
+      "data_rows": 1
+    },
+    {
+      "id": "t5",
+      "index": 4,
+      "after": "h7",
+      "kind": "grid",
+      "header_rows": 1,
+      "headers": [
+        "버튼ID",
+        "표시명",
+        "이벤트",
+        "동작"
+      ],
+      "labels": [],
+      "data_rows": 1
+    },
+    {
+      "id": "t6",
+      "index": 5,
+      "after": "h10",
+      "kind": "grid",
+      "header_rows": 1,
+      "headers": [
+        "서비스명",
+        "URL",
+        "입력 파라미터",
+        "출력",
+        "호출 시점"
+      ],
+      "labels": [],
+      "data_rows": 1
+    },
+    {
+      "id": "t7",
+      "index": 6,
+      "after": "h11",
+      "kind": "grid",
+      "header_rows": 1,
+      "headers": [
+        "테이블명",
+        "컬럼명",
+        "한글명"
+      ],
+      "labels": [],
+      "data_rows": 1
+    },
+    {
+      "id": "t8",
+      "index": 7,
+      "after": "h13",
+      "kind": "grid",
+      "header_rows": 1,
+      "headers": [
+        "연동대상",
+        "호출방식",
+        "요청데이터",
+        "응답데이터",
+        "비고"
+      ],
+      "labels": [],
+      "data_rows": 1
+    },
+    {
+      "id": "t9",
+      "index": 8,
+      "after": "h14",
+      "kind": "grid",
+      "header_rows": 1,
+      "headers": [
+        "예외 상황",
+        "처리 방식",
+        "메시지"
+      ],
+      "labels": [],
+      "data_rows": 1
+    },
+    {
+      "id": "t10",
+      "index": 9,
+      "after": "h15",
+      "kind": "grid",
+      "header_rows": 1,
+      "headers": [
+        "항목",
+        "내용",
+        "비고"
+      ],
+      "labels": [],
+      "data_rows": 1
+    },
+    {
+      "id": "t11",
+      "index": 10,
+      "after": "h16",
+      "kind": "grid",
+      "header_rows": 1,
+      "headers": [
+        "번호",
+        "구분",
+        "항목",
+        "내용",
+        "확인상태"
+      ],
+      "labels": [],
+      "data_rows": 1
+    }
+  ],
+  "tokens": [],
+  "guides": [
+    {
+      "text": "[업무 배경 및 주 사용자를 작성하십시오]",
+      "after": "h3"
+    },
+    {
+      "text": "[TO-BE 반영 사항을 작성하십시오]",
+      "after": "h17"
+    }
+  ],
+  "cover_labels": [
+    "프로젝트명",
+    "문서버전",
+    "작성일",
+    "작성자"
+  ],
+  "page_width_cm": 16.6
+}

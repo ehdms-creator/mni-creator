@@ -1,0 +1,93 @@
+{
+  "sections": [
+    {
+      "heading": "기능 개요",
+      "mode": "kv",
+      "cells": 7
+    },
+    {
+      "heading": "업무 개요",
+      "mode": "manual"
+    },
+    {
+      "heading": "화면 항목",
+      "mode": "table",
+      "rows": 4,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "목록 컬럼",
+      "mode": "table",
+      "rows": 8,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "버튼 및 이벤트",
+      "mode": "table",
+      "rows": 1,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "처리 흐름",
+      "mode": "figure",
+      "figures": 1
+    },
+    {
+      "heading": "서비스 호출",
+      "mode": "table",
+      "rows": 3,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "사용 테이블",
+      "mode": "table",
+      "rows": 48,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "ERD",
+      "mode": "figure",
+      "figures": 1
+    },
+    {
+      "heading": "인터페이스 현황",
+      "mode": "table",
+      "rows": 1,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "예외 처리",
+      "mode": "table",
+      "rows": 7,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "업무 규칙",
+      "mode": "table",
+      "rows": 6,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "현행 문제점",
+      "mode": "checklist",
+      "rows": 14,
+      "unmapped_columns": []
+    },
+    {
+      "heading": "시사점",
+      "mode": "manual"
+    }
+  ],
+  "warnings": [],
+  "placeholders": 6,
+  "md_not_in_template": [
+    "1.5 Dataset 정의",
+    "3 클래스 다이어그램 (Class Diagram)",
+    "5.1 시험일자 조회 (searchExamDtList — 화면 로드 시 기선택 시험 존재 / 시험선택 팝업 호출 후)",
+    "5.2 전문작업구분 조회 (searchSWorkGb — 화면 로드 시 무조건)",
+    "5.3 지사별 시행종목 조회 (searchBrchImplJmList — 조회 버튼 / 시험일자 변경 시)",
+    "8.1 데이터 처리 로직",
+    "9.1 화면"
+  ],
+  "output": "samples/out/WILPLNQIS104_01M_양식A.docx"
+}
