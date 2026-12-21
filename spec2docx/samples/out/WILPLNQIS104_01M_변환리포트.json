@@ -1,0 +1,18 @@
+{
+  "output": "samples/out/WILPLNQIS104_01M_현행시스템분석서.docx",
+  "figures": 6,
+  "manual_placeholders": [
+    "@@",
+    "@@검토자",
+    "@@발주기관",
+    "@@작성자",
+    "@@프로젝트명"
+  ],
+  "checklist_by_category": {
+    "결함 의심": 3,
+    "확인 필요": 5,
+    "참고(영향 낮음)": 4,
+    "업무규칙 확인": 2
+  },
+  "warnings": []
+}
