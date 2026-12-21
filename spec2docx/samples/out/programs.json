@@ -1,0 +1,139 @@
+{
+  "inputs": [
+    "spec-WILPLNQIS104_01M.md"
+  ],
+  "programs": [
+    {
+      "program_id": "WILPLNQIS104_01M",
+      "type": "화면",
+      "path": "WebRoot\\QIS\\PLN\\WILPLNQIS104_01M.xml",
+      "path_inferred": false,
+      "module": "PLN104",
+      "biz": "PLN",
+      "function_ids": [
+        "FN-PLN104-01M-001"
+      ],
+      "method_count": null,
+      "used_methods": [],
+      "note": "기능유형: 조회",
+      "source_md": [
+        "spec-WILPLNQIS104_01M.md"
+      ],
+      "program_name": "지사별 시행종목 조회",
+      "name_source": "md",
+      "screens": [
+        "WILPLNQIS104_01M"
+      ]
+    },
+    {
+      "program_id": "PLN104Handler",
+      "type": "Handler",
+      "path": "src\\com\\qis\\pln\\pln104\\PLN104Handler.java",
+      "path_inferred": false,
+      "module": "PLN104",
+      "biz": "PLN",
+      "function_ids": [
+        "FN-PLN104-01M-001"
+      ],
+      "method_count": null,
+      "used_methods": [],
+      "note": "",
+      "source_md": [
+        "spec-WILPLNQIS104_01M.md"
+      ],
+      "program_name": "PLN104 요청 처리(Handler)",
+      "name_source": "derived",
+      "screens": [
+        "WILPLNQIS104_01M"
+      ]
+    },
+    {
+      "program_id": "PLN104COM",
+      "type": "COM",
+      "path": "src\\com\\qis\\pln\\pln104\\PLN104COM.java",
+      "path_inferred": false,
+      "module": "PLN104",
+      "biz": "PLN",
+      "function_ids": [
+        "FN-PLN104-01M-001"
+      ],
+      "method_count": 20,
+      "used_methods": [],
+      "note": "",
+      "source_md": [
+        "spec-WILPLNQIS104_01M.md"
+      ],
+      "program_name": "PLN104 업무 조합(COM)",
+      "name_source": "derived",
+      "screens": [
+        "WILPLNQIS104_01M"
+      ]
+    },
+    {
+      "program_id": "PLN104",
+      "type": "Interface",
+      "path": "src\\com\\qis\\pln\\pln104\\PLN104.java",
+      "path_inferred": false,
+      "module": "PLN104",
+      "biz": "PLN",
+      "function_ids": [
+        "FN-PLN104-01M-001"
+      ],
+      "method_count": null,
+      "used_methods": [],
+      "note": "",
+      "source_md": [
+        "spec-WILPLNQIS104_01M.md"
+      ],
+      "program_name": "PLN104 인터페이스",
+      "name_source": "derived",
+      "screens": [
+        "WILPLNQIS104_01M"
+      ]
+    },
+    {
+      "program_id": "PLN104R01Factor",
+      "type": "Factor",
+      "path": "src\\com\\qis\\pln\\pln104\\PLN104R01Factor.java",
+      "path_inferred": false,
+      "module": "PLN104",
+      "biz": "PLN",
+      "function_ids": [
+        "FN-PLN104-01M-001"
+      ],
+      "method_count": 18,
+      "used_methods": [
+        "searchExamDtList",
+        "searchSWorkGb",
+        "searchBrchImplJmList"
+      ],
+      "note": "",
+      "source_md": [
+        "spec-WILPLNQIS104_01M.md"
+      ],
+      "program_name": "PLN104 데이터 처리(조회)",
+      "name_source": "derived",
+      "screens": [
+        "WILPLNQIS104_01M"
+      ]
+    },
+    {
+      "program_id": "PLN104T01Factor",
+      "type": "Factor",
+      "path": "src\\com\\qis\\pln\\pln104\\PLN104T01Factor.java",
+      "path_inferred": true,
+      "module": "PLN104",
+      "biz": "PLN",
+      "function_ids": [],
+      "method_count": 4,
+      "used_methods": [],
+      "note": "경로: 동일 패키지로 추정",
+      "source_md": [
+        "spec-WILPLNQIS104_01M.md"
+      ],
+      "program_name": "PLN104 데이터 처리(변경)",
+      "name_source": "derived",
+      "screens": []
+    }
+  ]
+}

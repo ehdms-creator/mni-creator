@@ -60,6 +60,25 @@ python3 fill_docx.py --template 양식.docx --mapping mapping.yaml --spec spec-X
 - 동의어 사전 `synonyms.yaml` 은 프로젝트를 거치며 계속 추가한다 (매핑 정확도가 올라간다).
 - 한계: 병합 셀이 많은 표, 텍스트 상자로 만든 양식, 다단 헤더(2행 이상은 감지하나 미검증), xlsx/hwp 양식은 미지원.
 
+## 프로그램 목록 (집계형 산출물)
+
+화면 md **여러 개**를 모아 프로그램(화면 XML / Handler / COM / Interface / Factor) 단위로 한 줄씩 만든다.
+같은 Handler·COM·Factor 는 한 행으로 병합하고 관련 화면/기능 ID 만 누적한다.
+
+```bash
+# ① 수집·병합 → programs.json (양식 독립)   디렉터리를 주면 spec-*.md 전부 읽음
+python3 collect_programs.py samples/ -o programs.json
+# ② 출력 — 새로 만들기 (profiles/program-list.yaml 의 columns 순서/헤더)
+python3 export_programs.py programs.json -o 프로그램목록.xlsx
+#    또는 기존 양식 xlsx 채우기 (헤더 행 자동 탐지 + 동의어 사전으로 열 연결, 서식 유지)
+python3 export_programs.py programs.json -o 프로그램목록.xlsx --template 양식.xlsx [--sheet 시트명]
+```
+
+- md 에서 뽑는 곳: 1.1 `소스 파일`, 부록 B-1(Factor 메서드), B-3(COM 메서드). **프로그램 한글명은 md 에 없어** 화면은 기능명, 나머지는 ID·유형에서 유도한 값(`name_source: derived`)이며 `확인필요` 시트에 모아 준다.
+- 이 화면이 쓰지 않는 Factor(예: T01)는 경로가 '동일 패키지 추정'이고 관련 화면이 비어 있다 → `확인필요` 시트.
+- 양식 채움 결과는 `fields_not_in_template`(양식에 칸이 없어 빠진 필드), `template_columns_unmapped`(채울 값을 못 찾은 양식 열)를 출력한다.
+- YAML 주의: `no`, `No`, `yes` 등은 불리언으로 읽힌다. 프로파일/사전에서는 반드시 따옴표로 감싼다.
+
 ## 파일
 
 | 파일 | 역할 |
@@ -69,5 +88,6 @@ python3 fill_docx.py --template 양식.docx --mapping mapping.yaml --spec spec-X
 | `suggest_mapping.py` + `synonyms.yaml` | ② 매핑 초안 생성기 |
 | `fill_docx.py` | ③ 채움 엔진 |
 | `common.py` | 공용 유틸 (정규화, mermaid 렌더) |
-| `build_docx.py` + `profiles/` | (보조) 양식 파일이 아직 없을 때 임의 양식으로 처음부터 생성 |
+| `collect_programs.py` / `export_programs.py` + `profiles/program-list.yaml` | 프로그램 목록 수집·병합 / xlsx 출력(새로 또는 양식 채움) |
+| `build_docx.py` + `profiles/sample-profile.yaml` | (보조) 양식 파일이 아직 없을 때 임의 양식으로 처음부터 생성 |
 | `samples/` | 검증용 양식 2종(A/B), 추출·매핑·결과 예시 |

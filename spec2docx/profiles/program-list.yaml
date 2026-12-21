@@ -1,0 +1,17 @@
+# 프로그램 목록 출력 프로파일 (프로젝트마다 이 파일만 교체)
+path_rewrite:
+  - pattern: 'C:\\NQNet\.Project\\Workspace\\qis-was\\'
+    replace: ''
+sheet_name: 프로그램목록
+columns:                 # 출력 컬럼 순서와 헤더명 / field = programs.json 의 필드
+  - {header: 번호,        field: 'no'}
+  - {header: 업무구분,    field: biz}
+  - {header: 모듈,        field: module}
+  - {header: 프로그램ID,  field: program_id}
+  - {header: 프로그램명,  field: program_name}
+  - {header: 프로그램유형, field: type}
+  - {header: 소스경로,    field: path}
+  - {header: 관련화면ID,  field: screens}
+  - {header: 관련기능ID,  field: function_ids}
+  - {header: 메서드수,    field: method_count}
+  - {header: 비고,        field: note}
